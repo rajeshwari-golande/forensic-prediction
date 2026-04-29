@@ -5,3 +5,5 @@ README.md
 sample_models/
 *.mp4
 .streamlit/
+models/
+node-v25.9.0-x64.msi

@@ -7,9 +7,28 @@ from utils.model_loader import load_blood_group_model, load_gender_model
 from utils.predictor import predict_blood_group, predict_gender
 from utils.preprocessing import preprocess_fingerprint
 
-# Load models on startup
-blood_model = load_blood_group_model()
-gender_model = load_gender_model()
+blood_model = None
+gender_model = None
+
+
+def load_models():
+    global blood_model, gender_model
+    if blood_model is None:
+        try:
+            blood_model = load_blood_group_model()
+        except Exception as e:
+            print(f"Warning: Blood group model not loaded: {e}")
+            blood_model = None
+
+    if gender_model is None:
+        try:
+            gender_model = load_gender_model()
+        except Exception as e:
+            print(f"Warning: Gender model not loaded: {e}")
+            gender_model = None
+
+    return blood_model, gender_model
+
 
 def analyze_fingerprint(image):
     """Analyze uploaded fingerprint image"""
@@ -17,6 +36,18 @@ def analyze_fingerprint(image):
         return "Please upload a fingerprint image.", "", "", ""
     
     try:
+        # Load models lazily
+        blood_model, gender_model = load_models()
+        if blood_model is None or gender_model is None:
+            missing = []
+            if blood_model is None:
+                missing.append("blood group")
+            if gender_model is None:
+                missing.append("gender")
+            missing_text = ", ".join(missing)
+            msg = f"Model files not deployed on Vercel. Missing: {missing_text}."
+            return msg, "", msg, ""
+
         # Preprocess for both models
         preprocessed_blood = preprocess_fingerprint(image, model_type="blood_group")
         preprocessed_gender = preprocess_fingerprint(image, model_type="gender")
