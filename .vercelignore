@@ -1,0 +1,7 @@
+# Exclude unnecessary files from deployment
+.git
+.gitignore
+README.md
+sample_models/
+*.mp4
+.streamlit/
